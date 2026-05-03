@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DBDump - MHP Dark AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #050508; font-family: 'Inter', sans-serif; }
+        .dump-card { background: rgba(10, 10, 18, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(88, 28, 135, 0.3); }
+        .loader { border: 3px solid rgba(168, 85, 247, 0.2); border-top-color: #a855f7; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        pre { background: #0a0a12; padding: 1rem; border-radius: 8px; overflow-x: auto; }
+        a { color: #fbbf24; text-decoration: underline; }
+        a:hover { color: #f59e0b; }
+    </style>
+</head>
+<body class="text-white p-4 md:p-8">
+    <div class="max-w-6xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-fuchsia-500 mb-4">
+                💣 DBDump - MHP Dark AI
+            </h1>
+            <p class="text-gray-400 text-lg">Scan & ekstrak file sensitif dari target</p>
+            <a href="/darkaichat/darkai-ai" class="inline-block mt-4 text-purple-400 hover:text-white transition">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali ke Chat
+            </a>
+        </div>
+
+        <!-- Input Form -->
+        <div class="dump-card rounded-2xl p-6 md:p-8 mb-8">
+            <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                <i class="fas fa-search text-purple-500"></i> Target URL
+            </h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <input type="text" id="targetUrl" placeholder="https://target.com" 
+                       class="flex-1 bg-[#0a0a12] border border-purple-800/50 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                <button onclick="startDump()" id="dumpBtn" 
+                        class="bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 px-8 rounded-xl transition transform hover:scale-105 shadow-[0_0_20px_rgba(147,51,234,0.5)] flex items-center justify-center gap-2">
+                    <i class="fas fa-bolt"></i> Mulai Dump
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingSection" class="dump-card rounded-2xl p-6 md:p-8 mb-8 text-center hidden">
+            <div class="loader mx-auto mb-4"></div>
+            <p class="text-purple-300">🔍 Scanning target, mohon tunggu...</p>
+            <p class="text-gray-500 text-sm mt-2" id="progressText">Memulai scan...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsSection" class="hidden space-y-6">
+            <!-- Summary -->
+            <div class="dump-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-chart-simple text-green-500"></i> Ringkasan
+                </h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="bg-[#0a0a12] rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">Target</p>
+                        <p class="text-white font-mono text-sm truncate" id="summaryTarget">-</p>
+                    </div>
+                    <div class="bg-[#0a0a12] rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">File Discan</p>
+                        <p class="text-2xl font-bold text-purple-400" id="summaryScanned">0</p>
+                    </div>
+                    <div class="bg-[#0a0a12] rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">File Ditemukan</p>
+                        <p class="text-2xl font-bold text-green-400" id="summaryFound">0</p>
+                    </div>
+                    <div class="bg-[#0a0a12] rounded-xl p-4 text-center">
+                        <p class="text-gray-400 text-sm">Kredensial</p>
+                        <p class="text-2xl font-bold text-yellow-400" id="summaryCreds">0</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Files Found -->
+            <div class="dump-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-folder-open text-blue-500"></i> File Ditemukan
+                </h2>
+                <div id="filesList" class="max-h-96 overflow-y-auto space-y-1 font-mono text-sm"></div>
+            </div>
+
+            <!-- Credentials -->
+            <div class="dump-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-key text-yellow-500"></i> Kredensial & Data Sensitif
+                </h2>
+                <div id="credsList" class="space-y-4"></div>
+            </div>
+
+            <!-- Raw Content -->
+            <div class="dump-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-file-code text-orange-500"></i> Isi File Mentah
+                </h2>
+                <div id="rawList" class="space-y-4"></div>
+            </div>
+
+            <!-- Saved Path -->
+            <div class="dump-card rounded-2xl p-6 md:p-8">
+                <h2 class="text-xl font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fas fa-save text-green-500"></i> Disimpan Ke
+                </h2>
+                <code id="savedPath" class="block bg-[#0a0a12] p-4 rounded-lg text-green-400 text-sm break-all"></code>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        async function startDump() {
+            const url = document.getElementById('targetUrl').value.trim();
+            if (!url) {
+                alert('Masukkan URL target!');
+                return;
+            }
+
+            // Show loading, hide results
+            document.getElementById('loadingSection').classList.remove('hidden');
+            document.getElementById('resultsSection').classList.add('hidden');
+            document.getElementById('dumpBtn').disabled = true;
+            document.getElementById('progressText').innerText = 'Mengirim request...';
+
+            try {
+                const res = await fetch('/api/dbdump', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ url: url })
+                });
+
+                document.getElementById('progressText').innerText = 'Memproses hasil...';
+                const data = await res.json();
+
+                // Update summary
+                document.getElementById('summaryTarget').innerText = data.target || url;
+                document.getElementById('summaryScanned').innerText = data.scanned || 0;
+                document.getElementById('summaryFound').innerText = data.found || data.files?.length || 0;
+                document.getElementById('summaryCreds').innerText = data.extracted?.length || 0;
+
+                // Files list
+                const filesDiv = document.getElementById('filesList');
+                if (data.files && data.files.length > 0) {
+                    filesDiv.innerHTML = data.files.map(f => 
+                        `<div class="py-1 border-b border-gray-800"><a href="${f}" target="_blank" class="break-all">${f}</a></div>`
+                    ).join('');
+                } else {
+                    filesDiv.innerHTML = '<p class="text-gray-500">Tidak ada file sensitif ditemukan.</p>';
+                }
+
+                // Credentials
+                const credsDiv = document.getElementById('credsList');
+                if (data.extracted && data.extracted.length > 0) {
+                    credsDiv.innerHTML = data.extracted.map(item => {
+                        const filename = item.file.split('/').pop();
+                        const extracted = item.data || {};
+                        let html = `<div class="bg-[#0a0a12] rounded-lg p-4"><p class="font-bold text-purple-400 mb-2"><a href="${item.file}" target="_blank">${filename}</a></p>`;
+                        if (Object.keys(extracted).length > 0) {
+                            html += `<pre class="text-xs">${JSON.stringify(extracted, null, 2)}</pre>`;
+                        } else {
+                            html += '<p class="text-gray-500">Tidak ada kredensial terekstrak.</p>';
+                        }
+                        html += '</div>';
+                        return html;
+                    }).join('');
+                } else {
+                    credsDiv.innerHTML = '<p class="text-gray-500">Tidak ada kredensial terekstrak.</p>';
+                }
+
+                // Raw content
+                const rawDiv = document.getElementById('rawList');
+                const rawItems = data.extracted?.filter(item => item.raw) || [];
+                if (rawItems.length > 0) {
+                    rawDiv.innerHTML = rawItems.map(item => {
+                        const filename = item.file.split('/').pop();
+                        return `<div class="bg-[#0a0a12] rounded-lg p-4">
+                            <p class="font-bold text-orange-400 mb-2"><a href="${item.file}" target="_blank">${filename}</a></p>
+                            <pre class="text-xs max-h-80 overflow-auto">${escapeHtml(item.raw.substring(0, 2000))}</pre>
+                        </div>`;
+                    }).join('');
+                } else {
+                    rawDiv.innerHTML = '<p class="text-gray-500">Tidak ada konten mentah.</p>';
+                }
+
+                // Saved path
+                document.getElementById('savedPath').innerText = data.saved_to || 'Tidak tersimpan';
+
+                // Hide loading, show results
+                document.getElementById('loadingSection').classList.add('hidden');
+                document.getElementById('resultsSection').classList.remove('hidden');
+            } catch (e) {
+                alert('Gagal: ' + e.message);
+                document.getElementById('loadingSection').classList.add('hidden');
+            } finally {
+                document.getElementById('dumpBtn').disabled = false;
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // Enter key to submit
+        document.getElementById('targetUrl').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') startDump();
+        });
+    </script>
+</body>
+</html>

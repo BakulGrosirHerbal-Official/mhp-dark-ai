@@ -1,0 +1,11 @@
+node_modules/
+.env
+.env.*
+*.log
+secret*
+token*
+key*
+MHP_Downloads/
+MHP_Headers/
+MHP_Logs/
+mhp-landing/

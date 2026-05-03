@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Dorking - MHP Dark AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        body { background-color: #050508; font-family: 'Inter', sans-serif; }
+        .dork-card { background: rgba(10, 10, 18, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(88, 28, 135, 0.3); }
+        .loader { border: 3px solid rgba(168, 85, 247, 0.2); border-top-color: #a855f7; border-radius: 50%; width: 40px; height: 40px; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        a { color: #fbbf24; text-decoration: underline; }
+        a:hover { color: #f59e0b; }
+        table { border-collapse: collapse; }
+        th, td { padding: 12px; text-align: left; border-bottom: 1px solid #2a2a3a; }
+        tr:hover { background: rgba(168, 85, 247, 0.05); }
+    </style>
+</head>
+<body class="text-white p-4 md:p-8">
+    <div class="max-w-7xl mx-auto">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl md:text-5xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-purple-400 to-fuchsia-500 mb-4">
+                🔍 Advanced Google Dorking
+            </h1>
+            <p class="text-gray-400 text-lg">Cari file sensitif dengan filter anti-sampah</p>
+            <a href="/darkaichat/darkai-ai" class="inline-block mt-4 text-purple-400 hover:text-white transition">
+                <i class="fas fa-arrow-left mr-2"></i>Kembali ke Chat
+            </a>
+        </div>
+
+        <!-- Input Form -->
+        <div class="dork-card rounded-2xl p-6 md:p-8 mb-8">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                <!-- Dork Input -->
+                <div class="md:col-span-2">
+                    <label class="block text-sm text-gray-400 mb-2"><i class="fas fa-terminal mr-2"></i>Google Dork</label>
+                    <input type="text" id="dorkInput" placeholder='intitle:"index of" ".env"' 
+                           class="w-full bg-[#0a0a12] border border-purple-800/50 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                </div>
+                <!-- Results Count -->
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2"><i class="fas fa-list mr-2"></i>Jumlah Hasil</label>
+                    <select id="numResults" class="w-full bg-[#0a0a12] border border-purple-800/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        <option value="10">10 hasil</option>
+                        <option value="20" selected>20 hasil</option>
+                        <option value="30">30 hasil</option>
+                        <option value="50">50 hasil</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+                <!-- Preset Dorks -->
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2"><i class="fas fa-database mr-2"></i>Dork Siap Pakai</label>
+                    <select id="presetDork" class="w-full bg-[#0a0a12] border border-purple-800/50 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-purple-500">
+                        <option value="">-- Pilih Dork --</option>
+                        <optgroup label="🔐 Credentials">
+                            <option value='intitle:"index of" ".env"'>File .env</option>
+                            <option value='intitle:"index of" "wp-config.php"'>wp-config.php</option>
+                            <option value='intitle:"index of" "config.php"'>config.php</option>
+                            <option value='intitle:"index of" "backup.sql"'>Database SQL</option>
+                        </optgroup>
+                        <optgroup label="💳 VCC & Carding">
+                            <option value='"vcc" "txt" filetype:txt'>VCC List</option>
+                            <option value='"cc dump" filetype:txt'>CC Dump</option>
+                            <option value='"fullz" filetype:txt'>Fullz</option>
+                        </optgroup>
+                        <optgroup label="🐚 Web Shell">
+                            <option value='intitle:"index of" "c99.php"'>C99 Shell</option>
+                            <option value='intitle:"index of" "r57.php"'>R57 Shell</option>
+                            <option value='intitle:"index of" "wso.php"'>WSO Shell</option>
+                        </optgroup>
+                        <optgroup label="📁 Directory Listing">
+                            <option value='intitle:"index of" "parent directory"'>Open Directory</option>
+                            <option value='intitle:"index of" "uploads"'>Uploads Folder</option>
+                            <option value='intitle:"index of" "backup"'>Backup Folder</option>
+                        </optgroup>
+                    </select>
+                </div>
+                <!-- Exclude Domains -->
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2"><i class="fas fa-filter mr-2"></i>Filter Domain (pisah koma)</label>
+                    <input type="text" id="excludeDomains" value="github.com,gitlab.com,bitbucket.org,sourceforge.net,code.google.com" 
+                           class="w-full bg-[#0a0a12] border border-purple-800/50 rounded-xl px-4 py-3 text-white placeholder-gray-500 focus:outline-none focus:border-purple-500">
+                    <p class="text-xs text-gray-500 mt-1">Link dari domain ini akan disembunyikan.</p>
+                </div>
+            </div>
+
+            <div class="flex gap-4">
+                <button onclick="startDorking()" id="searchBtn" 
+                        class="flex-1 bg-purple-600 hover:bg-purple-700 text-white font-bold py-3 rounded-xl transition transform hover:scale-105 shadow-[0_0_20px_rgba(147,51,234,0.5)] flex items-center justify-center gap-2">
+                    <i class="fas fa-search"></i> Cari Sekarang
+                </button>
+                <button onclick="clearResults()" 
+                        class="px-6 bg-gray-700 hover:bg-gray-600 text-white font-bold py-3 rounded-xl transition">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading -->
+        <div id="loadingSection" class="dork-card rounded-2xl p-6 md:p-8 mb-8 text-center hidden">
+            <div class="loader mx-auto mb-4"></div>
+            <p class="text-purple-300">🔍 Mencari dengan Google Dork...</p>
+            <p class="text-gray-500 text-sm mt-2" id="progressText">Mohon tunggu...</p>
+        </div>
+
+        <!-- Results -->
+        <div id="resultsSection" class="dork-card rounded-2xl p-6 md:p-8 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fas fa-list-check text-green-500"></i> Hasil Dorking
+                </h2>
+                <span id="resultCount" class="bg-purple-900/50 text-purple-300 px-3 py-1 rounded-full text-sm"></span>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-sm">
+                    <thead>
+                        <tr class="border-b border-gray-700 text-left text-gray-400">
+                            <th class="py-3 px-2 w-8">#</th>
+                            <th class="py-3 px-2">Judul</th>
+                            <th class="py-3 px-2">Link</th>
+                            <th class="py-3 px-2 w-20">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="resultsTable">
+                        <tr><td colspan="4" class="text-center text-gray-500 py-8">Belum ada hasil</td></tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+<script>
+    // Isi preset dork ke input
+    document.getElementById('presetDork').addEventListener('change', function() {
+        if (this.value) {
+            document.getElementById('dorkInput').value = this.value;
+        }
+    });
+
+    async function startDorking() {
+        const dork = document.getElementById('dorkInput').value.trim();
+        if (!dork) {
+            alert('Masukkan dork terlebih dahulu!');
+            return;
+        }
+
+        const num = parseInt(document.getElementById('numResults').value);
+        const excludeRaw = document.getElementById('excludeDomains').value;
+        const excludeList = excludeRaw.split(',').map(d => d.trim().toLowerCase()).filter(d => d);
+
+        document.getElementById('loadingSection').classList.remove('hidden');
+        document.getElementById('resultsSection').classList.add('hidden');
+        document.getElementById('searchBtn').disabled = true;
+        document.getElementById('progressText').innerText = `Mencari dengan dork: ${dork}`;
+
+        try {
+            const res = await fetch('/api/dork', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ dork: dork, num: num })
+            });
+
+            const data = await res.json();
+            let results = data.results || [];
+
+            // Filter domain sampah
+            if (results.length > 0 && excludeList.length > 0) {
+                results = results.filter(item => {
+                    const link = typeof item === 'string' ? item : (item.link || item.url || '');
+                    try {
+                        const url = new URL(link);
+                        const hostname = url.hostname.toLowerCase();
+                        return !excludeList.some(domain => hostname.includes(domain));
+                    } catch { return true; }
+                });
+            }
+
+            displayResults(results, dork);
+        } catch (e) {
+            alert('Gagal: ' + e.message);
+        } finally {
+            document.getElementById('loadingSection').classList.add('hidden');
+            document.getElementById('searchBtn').disabled = false;
+        }
+    }
+
+    function displayResults(results, query) {
+        const tbody = document.getElementById('resultsTable');
+        const countSpan = document.getElementById('resultCount');
+
+        if (!results || results.length === 0) {
+            tbody.innerHTML = '<tr><td colspan="4" class="text-center text-gray-500 py-8">Tidak ada hasil.</td></tr>';
+            countSpan.innerText = '0 hasil';
+        } else {
+            tbody.innerHTML = results.map((item, i) => {
+                const link = typeof item === 'string' ? item : (item.link || item.url || '#');
+                let title = link;
+                try {
+                    const url = new URL(link);
+                    title = url.hostname + url.pathname;
+                    if (title.length > 50) title = title.substring(0, 47) + '...';
+                } catch {}
+                return `
+                    <tr class="border-b border-gray-800">
+                        <td class="py-3 px-2 text-gray-500">${i+1}</td>
+                        <td class="py-3 px-2 max-w-xs truncate">${escapeHtml(title)}</td>
+                        <td class="py-3 px-2 max-w-md truncate">
+                            <a href="${link}" target="_blank" class="break-all">${link}</a>
+                        </td>
+                        <td class="py-3 px-2">
+                            <button onclick="copyToClipboard('${link}')" class="text-gray-400 hover:text-white" title="Copy link">
+                                <i class="far fa-copy"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            countSpan.innerText = `${results.length} hasil`;
+        }
+
+        document.getElementById('resultsSection').classList.remove('hidden');
+    }
+
+    function clearResults() {
+        document.getElementById('resultsSection').classList.add('hidden');
+        document.getElementById('dorkInput').value = '';
+        document.getElementById('presetDork').value = '';
+    }
+
+    function copyToClipboard(text) {
+        navigator.clipboard.writeText(text).then(() => {
+            alert('Link disalin!');
+        });
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // Enter key
+    document.getElementById('dorkInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') startDorking();
+    });
+</script>
+</body>
+</html>

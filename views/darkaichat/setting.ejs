@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="theme-color" content="#050508">
+    <title>Settings - MHP DARK-AI</title>
+    <link rel="icon" href="/logo.jpg">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        html, body { height: 100%; width: 100%; margin: 0; padding: 0; background-color: #050508; font-family: 'Inter', sans-serif; }
+        .glass-card { background: rgba(10, 10, 18, 0.6); backdrop-filter: blur(20px); border: 1px solid rgba(88, 28, 135, 0.3); }
+        .tab-btn.active { color: #c084fc; border-bottom-color: #c084fc; }
+        .tab-content.hidden { display: none; }
+    </style>
+</head>
+<body class="bg-[#050508] text-white font-sans h-dvh flex overflow-hidden relative">
+
+    <!-- Background Stars -->
+    <div class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+        <div class="absolute top-1/4 left-1/4 w-1 h-1 bg-white rounded-full animate-pulse"></div>
+        <div class="absolute top-1/3 right-1/3 w-0.5 h-0.5 bg-white rounded-full animate-pulse" style="animation-delay: 1s;"></div>
+        <div class="absolute bottom-1/4 left-1/2 w-1 h-1 bg-purple-400 rounded-full animate-pulse" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[100px]"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="relative z-10 w-full h-full overflow-y-auto p-4 md:p-8">
+        <div class="max-w-4xl mx-auto">
+
+            <!-- Header -->
+            <div class="flex items-center justify-between mb-8">
+                <div class="flex items-center gap-3">
+                    <img src="/logo.jpg?v=2" class="w-12 h-12 rounded-full border-2 border-purple-500/50 shadow-[0_0_20px_rgba(168,85,247,0.5)]">
+                    <h1 class="text-3xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-white to-purple-400">Settings</h1>
+                </div>
+                <a href="/darkaichat/darkai-ai" class="flex items-center gap-2 px-4 py-2 rounded-lg border border-purple-800/30 hover:bg-white/5 transition">
+                    <i class="fas fa-arrow-left text-sm"></i>
+                    <span class="text-sm">Kembali ke Chat</span>
+                </a>
+            </div>
+
+            <!-- Tabs -->
+            <div class="glass-card rounded-2xl p-6 mb-6">
+                <div class="flex border-b border-purple-900/30 pb-4 mb-6">
+                    <button onclick="showTab('api')" id="tab-api-btn" class="tab-btn active px-4 py-2 text-sm font-medium border-b-2 border-purple-500 text-purple-400">API Keys</button>
+                    <button onclick="showTab('prompt')" id="tab-prompt-btn" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white">System Prompt</button>
+                    <button onclick="showTab('model')" id="tab-model-btn" class="tab-btn px-4 py-2 text-sm font-medium border-b-2 border-transparent text-gray-400 hover:text-white">Model</button>
+                </div>
+
+<!-- Tab API Keys -->
+<div id="tab-api" class="tab-content">
+    <!-- Tambah Key Baru -->
+    <div class="glass-card rounded-xl p-4 mb-4 border border-purple-800/20">
+        <h3 class="text-sm font-bold text-purple-300 mb-3">➕ Tambah API Key</h3>
+        <div class="space-y-3">
+            <input type="text" id="new-key-name" class="w-full bg-[#0a0a12] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm text-gray-200 focus:border-purple-500 focus:outline-none" placeholder="Nama (contoh: OpenRouter Pro)">
+            <input type="password" id="new-key-value" class="w-full bg-[#0a0a12] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm text-gray-200 focus:border-purple-500 focus:outline-none" placeholder="API Key (sk-or-... atau AIza...)">
+            <button onclick="addKey()" class="w-full bg-purple-600 hover:bg-purple-500 text-white font-bold py-2.5 px-4 rounded-lg transition-all text-sm">
+                <i class="fas fa-plus mr-2"></i>Tambah API Key
+            </button>
+        </div>
+    </div>
+    
+    <!-- Daftar Key Tersimpan -->
+    <div id="api-keys-list" class="space-y-2">
+        <p class="text-gray-500 text-sm text-center py-4">Loading...</p>
+    </div>
+</div>
+                <!-- Tab System Prompt -->
+                <div id="tab-prompt" class="tab-content hidden">
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-purple-300 mb-2">System Instruction (Prompt)</label>
+                            <textarea id="system-prompt" rows="12" class="w-full bg-[#0a0a12] border border-purple-800/30 rounded-lg px-4 py-3 text-sm font-mono text-gray-200 resize-none focus:border-purple-500 focus:outline-none" placeholder="Tulis custom prompt di sini..."></textarea>
+                        </div>
+                        <button onclick="savePrompt()" class="mt-4 bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                            <i class="fas fa-save mr-2"></i>Save Prompt
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Tab Model -->
+                <div id="tab-model" class="tab-content hidden">
+                    <div class="space-y-4">
+                        <label class="block text-sm text-purple-300 mb-2">Pilih Model AI</label>
+                       
+                         <select id="model-select" class="w-full bg-[#0a0a12] border border-purple-800/30 rounded-lg px-4 py-3 text-sm text-gray-200 focus:border-purple-500 focus:outline-none">
+    <optgroup label="OpenRouter (Default)">
+        <option value="deepseek/deepseek-chat">DeepSeek Chat (Default)</option>
+        <option value="openrouter/free">OpenRouter Free</option>
+        <option value="google/gemma-3n-e4b-it:free">Gemma 3 (Google)</option>
+        <option value="nvidia/nemotron-3-super-120b-a12b:free">NVIDIA Nemotron 120B</option>
+        <option value="meta-llama/llama-3.3-70b-instruct:free">Llama 3.3 70B</option>
+    </optgroup>
+    <optgroup label="Google Gemini (perlu API Key)">
+        <option value="gemini-2.0-flash">Gemini 2.0 Flash (Google)</option>
+        <option value="gemini-2.0-flash-lite">Gemini 2.0 Flash Lite</option>
+        <option value="gemini-1.5-pro">Gemini 1.5 Pro</option>
+        <option value="gemini-1.5-flash">Gemini 1.5 Flash</option>
+    </optgroup>
+</select>                         
+                        <button onclick="saveModel()" class="mt-4 bg-purple-600 hover:bg-purple-500 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                            <i class="fas fa-save mr-2"></i>Save Model
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+<script>
+
+    function showTab(tab) {
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.add('hidden'));
+        document.querySelectorAll('.tab-btn').forEach(b => {
+            b.classList.remove('active', 'text-purple-400', 'border-purple-500');
+            b.classList.add('text-gray-400', 'border-transparent');
+        });
+        document.getElementById('tab-' + tab).classList.remove('hidden');
+        document.getElementById('tab-' + tab + '-btn').classList.add('active', 'text-purple-400', 'border-purple-500');
+        document.getElementById('tab-' + tab + '-btn').classList.remove('text-gray-400', 'border-transparent');
+    }
+
+    // ========== API KEYS ==========
+    async function loadKeys() {
+        try {
+            const res = await fetch('/api/settings/api-keys');
+            const data = await res.json();
+            const list = document.getElementById('api-keys-list');
+            if (!data.keys || data.keys.length === 0) {
+                list.innerHTML = '<p class="text-gray-500 text-sm text-center py-4">Belum ada API key tersimpan</p>';
+                return;
+            }
+            list.innerHTML = data.keys.map(k => `
+                <div class="glass-card rounded-xl p-3 flex items-center justify-between border ${k.is_default ? 'border-purple-500/50' : 'border-purple-800/20'}">
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2">
+                            <span class="text-sm font-bold text-white truncate">${k.name}</span>
+                            ${k.is_default ? '<span class="text-[10px] bg-purple-900/50 text-purple-300 px-2 py-0.5 rounded-full">Default</span>' : ''}
+                        </div>
+                        <span class="text-[10px] text-gray-400">${k.provider} • ${k.api_key.substring(0, 8)}...</span>
+                    </div>
+                    <div class="flex gap-2 ml-3">
+                        ${!k.is_default ? `<button onclick="setDefault('${k.id}')" class="text-[10px] bg-purple-900/30 hover:bg-purple-800 text-purple-300 px-2 py-1 rounded">Default</button>` : ''}
+                        <button onclick="deleteKey('${k.id}')" class="text-[10px] bg-red-900/30 hover:bg-red-800 text-red-400 px-2 py-1 rounded"><i class="fas fa-trash"></i></button>
+                    </div>
+                </div>
+            `).join('');
+        } catch(e) {
+            document.getElementById('api-keys-list').innerHTML = '<p class="text-red-400 text-sm text-center py-4">Gagal memuat</p>';
+        }
+    }
+
+    async function addKey() {
+        const name = document.getElementById('new-key-name').value.trim();
+        const api_key = document.getElementById('new-key-value').value.trim();
+        if (!name || !api_key) return alert('⚠️ Isi nama dan API key dulu');
+        try {
+            const res = await fetch('/api/settings/api-keys', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ name, api_key })
+            });
+            if (res.ok) {
+                document.getElementById('new-key-name').value = '';
+                document.getElementById('new-key-value').value = '';
+                loadKeys();
+                alert('✅ API Key ditambahkan!');
+            } else {
+                alert('❌ Gagal menambah');
+            }
+        } catch(e) {
+            alert('❌ Error');
+        }
+    }
+
+    async function setDefault(id) {
+        try {
+            const res = await fetch(`/api/settings/api-keys/${id}/default`, { method: 'PUT' });
+            if (res.ok) loadKeys();
+        } catch(e) {}
+    }
+
+    async function deleteKey(id) {
+        if (!confirm('Hapus API key ini?')) return;
+        try {
+            const res = await fetch(`/api/settings/api-keys/${id}`, { method: 'DELETE' });
+            if (res.ok) loadKeys();
+        } catch(e) {}
+    }
+
+    // ========== SYSTEM PROMPT ==========
+    async function savePrompt() {
+        const prompt = document.getElementById('system-prompt').value;
+        try {
+            const res = await fetch('/api/settings/prompt', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ system_instruction: prompt })
+            });
+            if (res.ok) alert('✅ Prompt saved! Langsung aktif.');
+            else alert('❌ Failed to save');
+        } catch(e) { alert('❌ Gagal menyimpan'); }
+    }
+
+    // ========== MODEL ==========
+    async function saveModel() {
+        const model = document.getElementById('model-select').value;
+        try {
+            const res = await fetch('/api/settings/model', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ model: model })
+            });
+            if (res.ok) alert('✅ Model saved! Langsung aktif.');
+            else alert('❌ Failed to save');
+        } catch(e) { alert('❌ Gagal menyimpan'); }
+    }
+
+    // ========== LOAD SAAT HALAMAN DIBUKA ==========
+    loadKeys();
+    
+    fetch('/api/settings/current')
+        .then(r => r.json())
+        .then(d => {
+            if (!d.error) {
+                document.getElementById('system-prompt').value = d.system_instruction || '';
+                document.getElementById('model-select').value = d.model || 'deepseek/deepseek-chat';
+            }
+        })
+        .catch(() => {});
+
+</script>
+
+</body>
+</html>

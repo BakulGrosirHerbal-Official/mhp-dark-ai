@@ -1,0 +1,5 @@
+.git/description
+wp-config.php
+wp-config.php.bak
+.htaccess
+.htpasswd

@@ -1,0 +1,135 @@
+<div class="flex flex-col h-full">
+    <!-- Header -->
+    <div class="flex items-center justify-between p-4 border-b border-purple-900/30">
+        <h1 id="page-title" class="text-xl font-bold text-white">Settings</h1>
+        <button onclick="toggleSidebar()" class="lg:hidden p-2 rounded-lg hover:bg-white/10">
+            <i class="fas fa-bars"></i>
+        </button>
+    </div>
+
+    <!-- Tab Navigation -->
+    <div class="flex border-b border-purple-900/30 px-4">
+        <button id="tab-btn-profile" onclick="switchTab('profile')" class="sidebar-item active px-4 py-3 text-sm font-medium border-b-2 border-transparent transition-colors">
+            <i class="fas fa-user mr-2"></i>Profile
+        </button>
+        <button id="tab-btn-model" onclick="switchTab('model')" class="sidebar-item px-4 py-3 text-sm font-medium border-b-2 border-transparent transition-colors">
+            <i class="fas fa-robot mr-2"></i>Model
+        </button>
+        <button id="tab-btn-custom" onclick="switchTab('custom')" class="sidebar-item px-4 py-3 text-sm font-medium border-b-2 border-transparent transition-colors">
+            <i class="fas fa-cog mr-2"></i>Custom AI
+        </button>
+        <button id="tab-btn-data" onclick="switchTab('data')" class="sidebar-item px-4 py-3 text-sm font-medium border-b-2 border-transparent transition-colors">
+            <i class="fas fa-database mr-2"></i>Control Data
+        </button>
+    </div>
+
+    <!-- Tab Content -->
+    <div class="flex-1 overflow-y-auto p-6">
+        <!-- Profile Tab -->
+        <div id="tab-profile" class="tab-content">
+            <div class="max-w-2xl space-y-6">
+                <div class="bg-[#0a0a12] border border-purple-900/30 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">Profile Information</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-purple-300 mb-2">Username</label>
+                            <input type="text" value="<%= user.username %>" readonly class="w-full bg-[#050508] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-sm text-purple-300 mb-2">Email</label>
+                            <input type="email" value="<%= user.email %>" readonly class="w-full bg-[#050508] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Model Tab -->
+        <div id="tab-model" class="tab-content hidden">
+            <div class="max-w-2xl space-y-6">
+                <div class="bg-[#0a0a12] border border-purple-900/30 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">Model Selection</h2>
+                    <div class="space-y-3">
+                        <label class="flex items-center gap-3 p-3 border border-purple-800/30 rounded-lg cursor-pointer hover:bg-white/5">
+                            <input type="radio" name="selected_model" value="gemini-2.0-flash" checked class="accent-purple-600">
+                            <span class="font-medium">Gemini 2.0 Flash</span>
+                            <span class="text-xs text-purple-400 ml-auto">Google</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-purple-800/30 rounded-lg cursor-pointer hover:bg-white/5">
+                            <input type="radio" name="selected_model" value="openai/gpt-oss-120b" class="accent-purple-600">
+                            <span class="font-medium">GPT-OSS 120B</span>
+                            <span class="text-xs text-purple-400 ml-auto">OpenRouter</span>
+                        </label>
+                        <label class="flex items-center gap-3 p-3 border border-purple-800/30 rounded-lg cursor-pointer hover:bg-white/5">
+                            <input type="radio" name="selected_model" value="nvidia/nemotron-3-super" class="accent-purple-600">
+                            <span class="font-medium">NVIDIA Nemotron</span>
+                            <span class="text-xs text-purple-400 ml-auto">OpenRouter</span>
+                        </label>
+                    </div>
+                    <button onclick="saveModelSettings()" id="save-model-btn" class="mt-6 bg-purple-900 hover:bg-purple-800 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                        <i class="fas fa-save mr-2"></i>Save Model
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Custom AI Tab -->
+        <div id="tab-custom" class="tab-content hidden">
+            <div class="max-w-2xl space-y-6">
+                <div class="bg-[#0a0a12] border border-purple-900/30 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">API Keys</h2>
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-sm text-purple-300 mb-2">Gemini API Key</label>
+                            <textarea name="gemini_api_key" rows="2" placeholder="Enter Gemini API Key..." class="w-full bg-[#050508] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm resize-none"></textarea>
+                        </div>
+                        <div>
+                            <label class="block text-sm text-purple-300 mb-2">OpenRouter API Key</label>
+                            <textarea name="openrouter_api_key" rows="2" placeholder="Enter OpenRouter API Key..." class="w-full bg-[#050508] border border-purple-800/30 rounded-lg px-4 py-2.5 text-sm resize-none"></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-[#0a0a12] border border-purple-900/30 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4">Custom Instructions</h2>
+                    <textarea name="custom_instructions" rows="6" placeholder="Enter custom system instructions..." class="w-full bg-[#050508] border border-purple-800/30 rounded-lg px-4 py-3 text-sm resize-none"></textarea>
+                </div>
+                <button onclick="saveAISettings()" id="apply-ai-btn" class="bg-purple-900 hover:bg-purple-800 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                    <i class="fas fa-check mr-2"></i>Apply Configuration
+                </button>
+            </div>
+        </div>
+
+        <!-- Control Data Tab -->
+        <div id="tab-data" class="tab-content hidden">
+            <div class="max-w-2xl space-y-6">
+                <div class="bg-[#0a0a12] border border-red-900/30 rounded-xl p-6">
+                    <h2 class="text-lg font-semibold mb-4 text-red-400">Danger Zone</h2>
+                    <p class="text-sm text-gray-400 mb-4">Menghapus riwayat chat tidak dapat dibatalkan.</p>
+                    <button onclick="openDeleteHistoryModal()" class="bg-red-600 hover:bg-red-700 text-white font-bold py-3 px-6 rounded-xl transition-all">
+                        <i class="fas fa-trash mr-2"></i>Delete All Chat History
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Delete History Modal -->
+<div id="delete-history-modal" class="fixed inset-0 z-[10001] hidden items-center justify-center bg-black/80 backdrop-blur-sm">
+    <div class="bg-[#0a0a12] border border-purple-900/30 rounded-xl p-6 max-w-md w-full mx-4">
+        <h3 class="text-lg font-bold mb-4">Konfirmasi Penghapusan</h3>
+        <p class="text-gray-400 mb-6">Anda yakin ingin menghapus semua riwayat chat? Tindakan ini tidak dapat dibatalkan.</p>
+        <div class="flex gap-3 justify-end">
+            <button onclick="closeDeleteHistoryModal()" class="px-4 py-2 rounded-lg border border-purple-800/30 hover:bg-white/5">Batal</button>
+            <button onclick="confirmDeleteHistory()" id="confirm-delete-history-btn" class="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-white">Hapus Semua</button>
+        </div>
+    </div>
+</div>
+
+<style>
+.sidebar-item.active { color: #a855f7; border-bottom-color: #a855f7; }
+.tab-content { display: block; }
+.tab-content.hidden { display: none; }
+#delete-history-modal { display: none; }
+#delete-history-modal.active { display: flex; }
+</style>

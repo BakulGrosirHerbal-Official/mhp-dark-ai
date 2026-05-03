@@ -1,0 +1,24 @@
+{
+  "version": 2,
+  "builds": [
+    { "src": "server.js", "use": "@vercel/node" },
+    { "src": "public/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    { "src": "/bot/webhook", "dest": "/server.js" },
+    { "src": "/api/(.*)", "dest": "/server.js" },
+    { "src": "/darkaichat/(.*)", "dest": "/server.js" },
+    { "src": "/auth/(.*)", "dest": "/server.js" },
+    { "src": "/dorking", "dest": "/server.js" },
+    { "src": "/dbdump", "dest": "/server.js" },
+    { "src": "/faq", "dest": "/server.js" },
+    { "src": "/tentang", "dest": "/server.js" },
+    { "src": "/register", "dest": "/server.js" },
+    { "src": "/verify-otp", "dest": "/server.js" },
+    { "src": "/darkai", "dest": "/server.js" },
+    { "src": "/darkai-logout", "dest": "/server.js" },
+    { "src": "/darkai-login", "dest": "/server.js" },
+    { "src": "/darkaichat/(.*)", "dest": "/server.js" },
+    { "src": "/(.*)", "dest": "/server.js" }
+  ]
+}
